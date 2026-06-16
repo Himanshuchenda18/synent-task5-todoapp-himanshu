@@ -1,282 +1,271 @@
-/* =====================================
-TASKFLOW TODO APPLICATION
-JavaScript Functionality
-===================================== */
-
-// VARIABLES
-
 let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
 let currentFilter = "all";
 
-// SELECT HTML ELEMENTS
-
 const taskInput = document.getElementById("taskInput");
+const categorySelect = document.getElementById("categorySelect");
 const prioritySelect = document.getElementById("prioritySelect");
+const dueDate = document.getElementById("dueDate");
+
 const addTaskBtn = document.getElementById("addTaskBtn");
 const taskContainer = document.getElementById("taskContainer");
+
 const searchInput = document.getElementById("searchInput");
+
 const totalTasks = document.getElementById("totalTasks");
 const completedTasks = document.getElementById("completedTasks");
 const pendingTasks = document.getElementById("pendingTasks");
-const filterButtons = document.querySelectorAll(".filter-btn");
-const themeToggle = document.getElementById("themeToggle");
+const completionRate = document.getElementById("completionRate");
+const productivityScore = document.getElementById("productivityScore");
 
-// ADD TASK FUNCTION
+const sortSelect = document.getElementById("sortSelect");
+
+const themeSelect = document.getElementById("themeSelect");
+
+const progressBar = document.getElementById("progressBar");
+const progressPercent = document.getElementById("progressPercent");
+
+const resetBtn = document.getElementById("resetBtn");
+
+function save(){
+localStorage.setItem("tasks",JSON.stringify(tasks));
+}
 
 function addTask(){
-const taskText = taskInput.value.trim();
 
-if(taskText === ""){
-alert("Please enter a task");
-return;
-}
+const title = taskInput.value.trim();
+if(title==="") return;
 
-const newTask = {
+const task = {
 id:Date.now(),
-title:taskText,
+title,
+category:categorySelect.value,
 priority:prioritySelect.value,
+due:dueDate.value,
 completed:false,
-date:new Date().toLocaleString()
+created:new Date().toLocaleString()
 };
 
-tasks.push(newTask);
-saveLocalStorage();
-renderTasks();
+tasks.push(task);
+save();
+
 taskInput.value="";
+dueDate.value="";
+
+render();
+showToast("Task Added Successfully","green");
 }
 
-// DISPLAY TASKS
+function toggleTask(id){
+const task = tasks.find(t=>t.id===id);
+if(!task) return;
 
-function renderTasks(){
+task.completed = !task.completed;
+save();
+render();
+}
 
-taskContainer.innerHTML="";
+function deleteTask(id){
+if(!confirm("Delete this task?")) return;
+tasks = tasks.filter(t=>t.id!==id);
+save();
+render();
+}
 
-let filteredTasks = tasks.filter(task=>{
+function editTask(id){
+const task = tasks.find(t=>t.id===id);
+if(!task) return;
+
+const updated = prompt("Edit Task",task.title);
+
+if(updated && updated.trim()!==""){
+task.title = updated;
+save();
+render();
+}
+}
+
+function getUrgency(task){
+
+if(!task.due) return "";
+
+const today = new Date();
+const due = new Date(task.due);
+
+const diff = Math.ceil((due - today)/(1000*60*60*24));
+
+if(diff < 0) return "overdue";
+if(diff === 0) return "today";
+if(diff === 1) return "tomorrow";
+
+return "";
+}
+
+function resetAll(){
+if(!confirm("Are you sure you want to delete ALL tasks?")) return;
+tasks = [];
+save();
+render();
+}
+
+function getFiltered(){
+
+let data = [...tasks];
 
 if(currentFilter==="completed"){
-return task.completed;
+data = data.filter(t=>t.completed);
 }
-else if(currentFilter==="pending"){
-return !task.completed;
+
+if(currentFilter==="pending"){
+data = data.filter(t=>!t.completed);
 }
-return true;
 
-});
+const search = searchInput.value.toLowerCase();
 
-const searchValue = searchInput.value.toLowerCase();
+data = data.filter(t=>
+t.title.toLowerCase().includes(search)
+);
 
-filteredTasks = filteredTasks.filter(task=>{
-return task.title.toLowerCase().includes(searchValue);
-});
+if(sortSelect.value==="priority"){
+const order = {High:1,Medium:2,Low:3};
+data.sort((a,b)=>order[a.priority]-order[b.priority]);
+}
 
-if(filteredTasks.length===0){
+if(sortSelect.value==="date"){
+data.sort((a,b)=>new Date(a.due||0)-new Date(b.due||0));
+}
 
-taskContainer.innerHTML=`
-<div class="empty">
-<h3>No Tasks Found</h3>
-<p>Add a new task to get started</p>
-</div>
-`;
+return data;
+}
 
-updateStatistics();
+function updateStats(){
+
+const total = tasks.length;
+const completed = tasks.filter(t=>t.completed).length;
+const pending = total-completed;
+
+const percent = total ? Math.round((completed/total)*100) : 0;
+const score = Math.min(100,percent + tasks.length*2);
+
+totalTasks.innerText = total;
+completedTasks.innerText = completed;
+pendingTasks.innerText = pending;
+completionRate.innerText = percent + "%";
+productivityScore.innerText = score;
+
+if(progressBar) progressBar.style.width = percent + "%";
+if(progressPercent) progressPercent.innerText = percent + "%";
+}
+
+function render(){
+
+taskContainer.innerHTML = "";
+
+const data = getFiltered();
+
+if(data.length===0){
+taskContainer.innerHTML = "<div class='empty'>No Tasks Found</div>";
+updateStats();
 return;
-
 }
 
-filteredTasks.forEach(task=>{
+data.forEach(task=>{
 
-const taskCard=document.createElement("div");
+const div = document.createElement("div");
 
-taskCard.className="task-card";
+div.className = "task-card";
+const urgency = getUrgency(task);
+
+if(urgency==="overdue") div.classList.add("overdue");
+if(urgency==="today") div.classList.add("today");
+if(urgency==="tomorrow") div.classList.add("tomorrow");
 
 if(task.completed){
-taskCard.classList.add("completed-task");
+div.classList.add("completed");
 }
 
-taskCard.innerHTML=`
-
-<div class="task-details">
-
+div.innerHTML = `
+<div>
 <h3>${task.title}</h3>
+<p>Created: ${task.created}</p>
+<p>Due: ${task.due || "No deadline"}</p>
 
-<p>${task.date}</p>
-
-<span class="priority">
-${task.priority}
-</span>
-
+<span class="category">${task.category}</span>
+<span class="priority ${task.priority}">${task.priority}</span>
 </div>
 
 <div class="task-actions">
-
-<button onclick="completeTask(${task.id})">
-<i class="fa-solid fa-check"></i>
-</button>
-
-<button onclick="editTask(${task.id})">
-<i class="fa-solid fa-pen"></i>
-</button>
-
-<button onclick="deleteTask(${task.id})">
-<i class="fa-solid fa-trash"></i>
-</button>
-
+<button onclick="toggleTask(${task.id})">Complete</button>
+<button onclick="editTask(${task.id})">Edit</button>
+<button onclick="deleteTask(${task.id})">Delete</button>
 </div>
-
 `;
 
-taskContainer.appendChild(taskCard);
-
+taskContainer.appendChild(div);
 });
 
-updateStatistics();
 
+updateStats();
 }
 
-// DELETE TASK
+themeSelect.addEventListener("change",()=>{
 
-function deleteTask(id){
+document.body.className="";
 
-tasks=tasks.filter(task=>task.id!==id);
-
-saveLocalStorage();
-
-renderTasks();
-
+if(themeSelect.value==="dark"){
+document.body.classList.add("dark");
 }
 
-// EDIT TASK
-
-function editTask(id){
-
-const task=tasks.find(task=>task.id===id);
-
-let updatedTask=prompt(
-"Edit your task:",
-task.title
-);
-
-if(updatedTask!==null && updatedTask.trim()!==""){
-
-task.title=updatedTask;
-
-saveLocalStorage();
-
-renderTasks();
-
+else if(themeSelect.value==="ocean"){
+document.body.classList.add("ocean");
 }
 
+else if(themeSelect.value==="neon"){
+document.body.classList.add("neon");
 }
 
-// COMPLETE TASK
-
-function completeTask(id){
-
-const task=tasks.find(task=>task.id===id);
-
-task.completed=!task.completed;
-
-saveLocalStorage();
-
-renderTasks();
-
+else if(themeSelect.value==="minimal"){
+document.body.classList.add("minimal");
 }
 
-// SEARCH TASK
-
-function searchTask(){
-
-renderTasks();
-
-}
-
-// SAVE LOCAL STORAGE
-
-function saveLocalStorage(){
-
-localStorage.setItem(
-"tasks",
-JSON.stringify(tasks)
-);
-
-}
-
-// LOAD TASKS
-
-function loadTasks(){
-
-renderTasks();
-
-}
-
-// UPDATE STATISTICS
-
-function updateStatistics(){
-
-totalTasks.innerText=tasks.length;
-
-completedTasks.innerText=
-tasks.filter(task=>task.completed).length;
-
-pendingTasks.innerText=
-tasks.filter(task=>!task.completed).length;
-
-}
-
-// DARK MODE
-
-themeToggle.addEventListener(
-"click",
-()=>{
-document.body.classList.toggle("dark");
-});
-
-// EVENT LISTENERS
-
-addTaskBtn.addEventListener(
-"click",
-addTask
-);
-
-searchInput.addEventListener(
-"input",
-searchTask
-);
-
-filterButtons.forEach(button=>{
-
-button.addEventListener(
-"click",
-()=>{
-
-currentFilter=button.dataset.filter;
-
-filterButtons.forEach(btn=>{
-btn.classList.remove("active");
-});
-
-button.classList.add("active");
-
-renderTasks();
-
-}
-
-);
-
-});
-
-// ENTER KEY ADD TASK
-
-taskInput.addEventListener(
-"keypress",
-function(event){
-
-if(event.key==="Enter"){
-addTask();
+else if(themeSelect.value==="glass"){
+document.body.classList.add("glass");
 }
 
 });
 
-// INITIAL LOAD
+addTaskBtn.addEventListener("click",addTask);
 
-loadTasks();
+searchInput.addEventListener("input",render);
+
+sortSelect.addEventListener("change",render);
+
+document.querySelectorAll(".filter-btn").forEach(btn=>{
+btn.addEventListener("click",()=>{
+document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+currentFilter = btn.dataset.filter;
+render();
+});
+});
+
+resetBtn.addEventListener("click",resetAll);
+
+taskInput.addEventListener("keypress",(e)=>{
+if(e.key==="Enter") addTask();
+});
+
+render();
+updateStats();
+
+function showToast(message,color){
+const toast=document.getElementById("toast");
+toast.innerText=message;
+toast.style.background=color;
+toast.classList.add("show");
+
+setTimeout(()=>{
+toast.classList.remove("show");
+},2000);
+}
+

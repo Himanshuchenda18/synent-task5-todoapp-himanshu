@@ -1,90 +1,137 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TaskFlow - Todo Dashboard</title>
+<title>TaskFlow Pro</title>
+
 <link rel="stylesheet" href="style.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
+
 <body>
+
 <div class="app-container">
-<header class="header">
+
+<div class="header">
+
 <div class="logo-section">
-<h1><i class="fa-solid fa-list-check"></i> TaskFlow</h1>
-<p>Manage your tasks smarter and faster</p>
+<h1>TaskFlow Pro</h1>
+<p>Smart Task Management System</p>
 </div>
-<button id="themeToggle" class="theme-btn">
-<i class="fa-solid fa-moon"></i>
-</button>
-</header>
-<section class="search-section">
-<div class="search-box">
-<i class="fa-solid fa-magnifying-glass"></i>
-<input type="text" id="searchInput" placeholder="Search your tasks...">
-</div>
-</section>
-<section class="statistics">
-<div class="stat-card">
-<div class="icon total">
-<i class="fa-solid fa-layer-group"></i>
-</div>
-<div>
-<h2 id="totalTasks">0</h2>
-<p>Total Tasks</p>
-</div>
-</div>
-<div class="stat-card">
-<div class="icon completed">
-<i class="fa-solid fa-circle-check"></i>
-</div>
-<div>
-<h2 id="completedTasks">0</h2>
-<p>Completed</p>
-</div>
-</div>
-<div class="stat-card">
-<div class="icon pending">
-<i class="fa-solid fa-clock"></i>
-</div>
-<div>
-<h2 id="pendingTasks">0</h2>
-<p>Pending</p>
-</div>
-</div>
-</section>
-<section class="add-task-card">
-<h2><i class="fa-solid fa-plus"></i> Create New Task</h2>
-<div class="task-input-area">
-<input type="text" id="taskInput" placeholder="Enter your task here...">
-<select id="prioritySelect">
-<option value="High">High Priority</option>
-<option value="Medium">Medium Priority</option>
-<option value="Low">Low Priority</option>
+
+<select id="themeSelect">
+<option value="default">Default</option>
+<option value="dark">Dark</option>
+<option value="ocean">Ocean</option>
+<option value="neon">Neon</option>
+<option value="minimal">Minimal</option>
+<option value="glass">Glass</option>
 </select>
-<button id="addTaskBtn">
-<i class="fa-solid fa-plus"></i> Add Task
-</button>
+
 </div>
-</section>
-<section class="filter-section">
+
+<div class="progress-section">
+<div class="progress-bar-container">
+<div id="progressBar" class="progress-bar"></div>
+</div>
+<h3 id="progressPercent">0%</h3>
+</div>
+
+<div class="stats-section">
+
+<div class="stat-box">
+<h3>Total</h3>
+<span id="totalTasks">0</span>
+</div>
+
+<div class="stat-box">
+<h3>Completed</h3>
+<span id="completedTasks">0</span>
+</div>
+
+<div class="stat-box">
+<h3>Pending</h3>
+<span id="pendingTasks">0</span>
+</div>
+
+<div class="stat-box">
+<h3>Rate</h3>
+<span id="completionRate">0%</span>
+</div>
+
+<div class="stat-box">
+<h3>Score</h3>
+<span id="productivityScore">0</span>
+</div>
+
+</div>
+
+<div class="search-section">
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="Search tasks...">
+</div>
+</div>
+
+<div class="add-task-section">
+
+<div class="task-form">
+
+<input type="text" id="taskInput" placeholder="Task name">
+
+<select id="categorySelect">
+<option value="Work">Work</option>
+<option value="Study">Study</option>
+<option value="Personal">Personal</option>
+<option value="Health">Health</option>
+</select>
+
+<select id="prioritySelect">
+<option value="High">High</option>
+<option value="Medium">Medium</option>
+<option value="Low">Low</option>
+</select>
+
+<input type="date" id="dueDate">
+
+<button id="addTaskBtn">Add Task</button>
+
+</div>
+
+</div>
+
+<div class="filter-section">
+
 <button class="filter-btn active" data-filter="all">All</button>
 <button class="filter-btn" data-filter="completed">Completed</button>
 <button class="filter-btn" data-filter="pending">Pending</button>
-</section>
-<section class="tasks-section">
-<h2>Your Tasks</h2>
-<div id="taskContainer">
-<!-- Tasks will appear here dynamically -->
+
 </div>
-</section>
-<footer>
-<p>Built using HTML, CSS & JavaScript</p>
-</footer>
+
+<div class="sort-section">
+<select id="sortSelect">
+<option value="latest">Latest</option>
+<option value="priority">Priority</option>
+<option value="date">Date</option>
+</select>
 </div>
+
+<div class="task-container" id="taskContainer"></div>
+
+<!-- ONLY ONE RESET BUTTON -->
+<div class="reset-section">
+<button id="resetBtn">Reset All Tasks</button>
+</div>
+
+<div class="footer">
+TaskFlow Pro © 2026
+</div>
+
+</div>
+
 <script src="script.js"></script>
+<div id="toast"></div>
+
 </body>
 </html>
